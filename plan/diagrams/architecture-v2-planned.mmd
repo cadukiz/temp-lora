@@ -1,0 +1,31 @@
+%%{init: {"theme": "base", "fontFamily": "DejaVu Sans, Verdana, Arial, sans-serif", "themeVariables": {"fontFamily": "DejaVu Sans, Verdana, Arial, sans-serif", "fontSize": "14px", "lineColor": "#475569", "primaryColor": "#f8fafc", "primaryBorderColor": "#475569", "primaryTextColor": "#0f172a", "clusterBkg": "#ffffff", "clusterBorder": "#94a3b8"}, "flowchart": {"nodeSpacing": 30, "rankSpacing": 46, "curve": "basis", "wrappingWidth": 420}}}%%
+%% Harbour Street Vets caller card - production, planned for V2 and NOT built.
+%% The preparation is the same function as in V1. Only where it runs changes.
+flowchart TB
+    subgraph V2["V2, planned: the same code, deployed apart"]
+        direction LR
+        S2(["Front desk<br/>screen"]):::edge
+        L2["Load balancer"]:::code
+        A2["API containers, always on<br/>two or more, scaled on load<br/><i>AWS Fargate</i>"]:::code
+        E2(["Changes in the<br/>clinic's records"]):::edge
+        Q2[/"Queue<br/><i>Amazon SQS</i>"/]:::code
+        W2["Worker: a serverless function<br/>runs the same preparation<br/><i>AWS Lambda</i>"]:::code
+        D2[("Managed PostgreSQL<br/>with a connection pool<br/><i>Amazon RDS</i>")]:::store
+        M2[["Models<br/>through OpenRouter"]]:::model
+        S2 --> L2 --> A2
+        A2 --> D2
+        A2 -- "a call changes" --> Q2
+        E2 --> Q2
+        Q2 --> W2
+        W2 --> D2
+        W2 -.-> M2
+        A2 -. "nothing stored:<br/>the call runs the workflow itself" .-> M2
+    end
+
+    classDef edge fill:#0f172a,stroke:#0f172a,color:#ffffff
+    classDef code fill:#f8fafc,stroke:#475569,color:#0f172a
+    classDef model fill:#dbeafe,stroke:#1d4ed8,color:#0f172a,stroke-width:2px
+    classDef intent fill:#fef9c3,stroke:#a16207,color:#0f172a
+    classDef ok fill:#dcfce7,stroke:#15803d,color:#0f172a
+    classDef stop fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-dasharray: 4 3
+    classDef store fill:#dcfce7,stroke:#15803d,color:#0f172a

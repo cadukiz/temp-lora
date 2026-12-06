@@ -1,0 +1,659 @@
+openapi: 3.1.0
+info:
+  title: Harbour Street Vets caller card API
+  version: 0.1.0
+  summary: The five endpoints behind the front desk screen.
+  description: |
+    Design-first contract, written before the code. It follows `plan/api.md`.
+
+    Every card is built for the front desk. Every response is JSON, and every
+    error uses the same problem shape (RFC 9457).
+
+    The card schema is at version `v1`. The top part of the card is decided.
+    The details below it follow the recommendations in `plan/card.md`.
+servers:
+  - url: http://localhost:8000
+    description: Local development
+tags:
+  - name: calls
+    description: Incoming calls and the card stored for each one
+  - name: callers
+    description: The current card for a phone number
+
+paths:
+  /calls:
+    get:
+      tags: [calls]
+      operationId: listCalls
+      summary: The waiting list
+      description: |
+        Returns calls in arrival order, the call that started ringing first at
+        the top. By default only ringing calls are returned.
+      parameters:
+        - name: status
+          in: query
+          description: Which calls to return.
+          schema:
+            $ref: '#/components/schemas/CallStatus'
+            default: ringing
+        - name: limit
+          in: query
+          description: Maximum number of calls to return.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        '200':
+          description: The list of calls.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallList'
+        '422':
+          $ref: '#/components/responses/Invalid'
+    post:
+      tags: [calls]
+      operationId: registerCall
+      summary: A new call comes in
+      description: |
+        Registers the call, builds its card and stores the card as a frozen
+        snapshot. The response holds the call and its card, so the screen needs
+        one request.
+
+        Registering is idempotent on `call_id`. The same `call_id` with the same
+        number returns the existing call and creates nothing. A number that
+        matches no client is not an error.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewCall'
+            examples:
+              knownCaller:
+                summary: A call from a client on file
+                value:
+                  call_id: call-1
+                  from: '+15550101'
+                  answered_by_role: front_desk
+      responses:
+        '201':
+          description: A new call was registered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallWithCard'
+        '200':
+          description: The call was already registered. The stored card is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallWithCard'
+        '409':
+          description: The same `call_id` was already used with a different number.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/Invalid'
+
+  /calls/{call_id}:
+    parameters:
+      - $ref: '#/components/parameters/CallId'
+    get:
+      tags: [calls]
+      operationId: getCall
+      summary: One call, with the card that was shown for it
+      description: |
+        The card is the frozen snapshot taken when the call arrived. It does not
+        change when the clinic's records change later.
+      responses:
+        '200':
+          description: The call and its stored card.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallWithCard'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [calls]
+      operationId: updateCall
+      summary: Mark a call answered, missed or ended, and leave a note
+      description: |
+        A status only moves forward: `ringing` to `answered`, `answered` to
+        `ended`, or `ringing` to `missed`. The note can be written or corrected
+        at any time. It appears on the next card for the same phone number and
+        never changes a stored card.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CallUpdate'
+            examples:
+              answer:
+                summary: The receptionist picks up
+                value:
+                  status: answered
+              endWithNote:
+                summary: The call ends and a note is left
+                value:
+                  status: ended
+                  note: Moved the dental cleaning to next Tuesday at 10:00.
+      responses:
+        '200':
+          description: The updated call, with its stored card.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallWithCard'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The status move is not allowed. The detail lists the moves that are.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/Invalid'
+
+  /callers/{phone}:
+    get:
+      tags: [callers]
+      operationId: getCallerCard
+      summary: The card for one phone number
+      description: |
+        Returns the card as it would be built now, including the latest note
+        left on an earlier call. A number that matches no client returns a card
+        saying the number is not on file.
+      parameters:
+        - name: phone
+          in: path
+          required: true
+          description: The phone number in E.164 format. Write `+` as `%2B`.
+          schema:
+            $ref: '#/components/schemas/Phone'
+          example: '+15550106'
+      responses:
+        '200':
+          description: The card for that number, with the meta of the request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallerCard'
+        '422':
+          $ref: '#/components/responses/Invalid'
+
+components:
+  parameters:
+    CallId:
+      name: call_id
+      in: path
+      required: true
+      description: The id of the call.
+      schema:
+        type: string
+      example: call-1
+
+  responses:
+    NotFound:
+      description: No call has that id.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Invalid:
+      description: The request is badly formed, for example a phone number that is not E.164.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+
+  schemas:
+    Phone:
+      type: string
+      pattern: '^\+[1-9][0-9]{6,14}$'
+      description: A phone number in E.164 format.
+      examples: ['+15550106']
+
+    Role:
+      type: string
+      enum: [front_desk, vet]
+      description: |
+        The role of the person answering. It is stored with the call. It never
+        widens what a card shows: every card is a front-desk card.
+
+    CallStatus:
+      type: string
+      enum: [ringing, answered, missed, ended]
+
+    NewCall:
+      type: object
+      required: [from, answered_by_role]
+      properties:
+        call_id:
+          type: string
+          description: |
+            The id of the call. When the sender supplies it, as `calls.json`
+            does, it is the idempotency key. When it is left out, the API
+            creates one.
+          examples: [call-1]
+        from:
+          $ref: '#/components/schemas/Phone'
+        answered_by_role:
+          $ref: '#/components/schemas/Role'
+
+    CallUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        status:
+          type: string
+          enum: [answered, missed, ended]
+        note:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 500
+          description: Send null to remove the note.
+
+    Call:
+      type: object
+      required: [id, from, answered_by_role, status, received_at]
+      properties:
+        id:
+          type: string
+          examples: [call-1]
+        from:
+          $ref: '#/components/schemas/Phone'
+        answered_by_role:
+          $ref: '#/components/schemas/Role'
+        status:
+          $ref: '#/components/schemas/CallStatus'
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        received_at:
+          type: string
+          format: date-time
+        answered_at:
+          type: [string, 'null']
+          format: date-time
+        ended_at:
+          type: [string, 'null']
+          format: date-time
+
+    CallWithCard:
+      type: object
+      required: [call, card, meta]
+      properties:
+        call:
+          $ref: '#/components/schemas/Call'
+        card:
+          $ref: '#/components/schemas/Card'
+        meta:
+          $ref: '#/components/schemas/Meta'
+
+    CallerCard:
+      type: object
+      required: [card, meta]
+      description: |
+        The card of a number as it is now. It comes with `meta`, like every
+        other response: an empty line 2 is explained by `meta.model_status`.
+      properties:
+        card:
+          $ref: '#/components/schemas/Card'
+        meta:
+          $ref: '#/components/schemas/Meta'
+
+    CallSummary:
+      type: object
+      required: [call, top, priority]
+      description: One row of the waiting list - the call, the top part of its card and its priority.
+      properties:
+        call:
+          $ref: '#/components/schemas/Call'
+        top:
+          $ref: '#/components/schemas/CardTop'
+        priority:
+          $ref: '#/components/schemas/Priority'
+
+    CallList:
+      type: object
+      required: [calls, meta]
+      properties:
+        calls:
+          type: array
+          items:
+            $ref: '#/components/schemas/CallSummary'
+        meta:
+          $ref: '#/components/schemas/Meta'
+
+    Priority:
+      type: object
+      required: [level, evidence]
+      description: |
+        D41. `high` when a pet on the number had a procedure in a completed
+        visit of the last 14 days. It flags the call and never moves it in
+        the list. Written by code, from the appointments.
+      properties:
+        level:
+          type: string
+          enum: [high, normal]
+        reason:
+          type: [string, 'null']
+          description: The procedure and its date. Null when the level is normal.
+          examples: ['Dental extraction (surgery), 6 March']
+        evidence:
+          type: array
+          description: The ids of the visits the flag relies on.
+          items:
+            type: string
+          examples: [[a7]]
+
+    Pet:
+      type: object
+      required: [id, name, species, status]
+      properties:
+        id:
+          type: string
+          examples: [p6]
+        name:
+          type: string
+          examples: [Tomato]
+        species:
+          type: string
+          examples: [cat]
+        status:
+          type: string
+          enum: [active, deceased]
+          description: Whether the pet is alive. It comes from the pet's record.
+        status_date:
+          type: [string, 'null']
+          format: date
+          description: The date the pet died, when the status is `deceased`.
+
+    Caller:
+      type: object
+      required: [client_id, name, pets]
+      properties:
+        client_id:
+          type: string
+          examples: [c6]
+        name:
+          type: string
+          examples: [Leona Varga]
+        pets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pet'
+
+    LikelyReason:
+      type: object
+      required: [text, source, evidence]
+      description: Why the caller is probably calling.
+      properties:
+        intent:
+          type: string
+          enum: [appointment_change, medication_refill, health_concern, general_question, billing_question, no_request]
+          description: |
+            The kind of reason, from a fixed list. Present when the model wrote
+            the line. The model workflow also knows `other`, and writes no line
+            for it.
+        text:
+          type: string
+        source:
+          type: string
+          enum: [model, code]
+          description: |
+            Who wrote the line: the language model, or code for an intent
+            that needs no model. When the workflow writes no line, the whole
+            block is null: a client's message is never shown in its place.
+        evidence:
+          type: array
+          description: The ids of the records the line relies on.
+          items:
+            type: string
+          examples: [[m141, a7]]
+
+    Appointment:
+      type: object
+      required: [id, pet_id, at, reason]
+      properties:
+        id:
+          type: string
+          examples: [a8]
+        pet_id:
+          type: string
+        at:
+          type: string
+          format: date-time
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [scheduled, completed, cancelled]
+        cancelled_at:
+          type: [string, 'null']
+          format: date-time
+        cancelled_by:
+          type: [string, 'null']
+
+    Alert:
+      type: object
+      required: [code, text, evidence]
+      description: A warning written by code, from facts in the database.
+      properties:
+        code:
+          type: string
+          enum: [message_waiting, appointment_cancelled, recent_procedure]
+        text:
+          type: string
+        evidence:
+          type: array
+          items:
+            type: string
+
+    LastCall:
+      type: object
+      required: [call_id, at, note]
+      description: The latest note left on an earlier call from this number.
+      properties:
+        call_id:
+          type: string
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+
+    StaffNote:
+      type: object
+      required: [id, client_id, text]
+      description: A front-desk note, word for word.
+      properties:
+        id:
+          type: string
+        client_id:
+          type: string
+        text:
+          type: string
+
+    Invoice:
+      type: object
+      required: [id, issued, total_cents, paid_cents]
+      properties:
+        id:
+          type: string
+        issued:
+          type: string
+          format: date
+        total_cents:
+          type: integer
+        paid_cents:
+          type: integer
+
+    Balance:
+      type: object
+      required: [client_id, owed_cents, unpaid_invoices]
+      description: What one client owes, computed from the invoices.
+      properties:
+        client_id:
+          type: string
+        owed_cents:
+          type: integer
+        unpaid_invoices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
+
+    RecentMessage:
+      type: object
+      required: [id, client_id, sent_at, text, flagged]
+      description: A message from the client, shown as the client's own words.
+      properties:
+        id:
+          type: string
+        client_id:
+          type: string
+        sent_at:
+          type: string
+          format: date-time
+        text:
+          type: string
+        flagged:
+          type: boolean
+          description: True when the message seems to give instructions to a system.
+
+    CardDetails:
+      type: object
+      required: [alerts, appointments, staff_notes, balance, recent_messages]
+      description: Everything below the top. Recommended in `plan/card.md`, for review.
+      properties:
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
+        last_call:
+          oneOf:
+            - $ref: '#/components/schemas/LastCall'
+            - type: 'null'
+        appointments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Appointment'
+        staff_notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffNote'
+        balance:
+          type: array
+          items:
+            $ref: '#/components/schemas/Balance'
+        recent_messages:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/RecentMessage'
+
+    CardTop:
+      type: object
+      required: [who, unknown_caller, ask_which_pet]
+      description: The part of the card read in two seconds - three lines, in this order.
+      properties:
+        who:
+          type: array
+          description: |
+            Line 1. Every client on the number, each with their pets and the
+            flag saying whether each pet is alive. Empty for an unknown caller.
+          items:
+            $ref: '#/components/schemas/Caller'
+        unknown_caller:
+          type: boolean
+          description: True when the number matches no client.
+        ask_which_pet:
+          type: boolean
+          description: |
+            True when several clients share the number and more than one of
+            their pets is alive. The receptionist asks which pet the call is
+            about, and only living pets are offered.
+        likely_reason:
+          description: Line 2.
+          oneOf:
+            - $ref: '#/components/schemas/LikelyReason'
+            - type: 'null'
+        next_appointment:
+          description: Line 3.
+          oneOf:
+            - $ref: '#/components/schemas/Appointment'
+            - type: 'null'
+
+    Card:
+      type: object
+      required: [card_version, phone, priority, top]
+      properties:
+        card_version:
+          type: string
+          description: The layout version of this card.
+          examples: [v1]
+        phone:
+          $ref: '#/components/schemas/Phone'
+        priority:
+          $ref: '#/components/schemas/Priority'
+        top:
+          $ref: '#/components/schemas/CardTop'
+        details:
+          $ref: '#/components/schemas/CardDetails'
+
+    Meta:
+      type: object
+      properties:
+        timings_ms:
+          type: object
+          description: Where the time went.
+          properties:
+            total:
+              type: integer
+            database:
+              type: integer
+            model:
+              type: integer
+        model_cache_hit:
+          type: [boolean, 'null']
+          description: |
+            True when the line came from a stored result, so no model was asked
+            for this request. Null when a stored card is read.
+        model_status:
+          type: string
+          enum: [ready, late, invalid, error, skipped, 'off']
+          description: |
+            What happened with the model for this card. It is stored with the
+            card, so a past call returns the value it had when the card was
+            shown. `ready` - the model's line is on the card. `skipped` - the
+            workflow stopped on purpose. `late` - no answer within the time limit.
+            `invalid` - the answer failed the checks. `error` - the provider
+            failed. `off` - the model is switched off.
+
+    Problem:
+      type: object
+      required: [type, title, status]
+      description: The error shape for every endpoint (RFC 9457).
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+      examples:
+        - type: about:blank
+          title: Status move not allowed
+          status: 409
+          detail: A call that has ended cannot move to ringing. Allowed moves from ended - none.

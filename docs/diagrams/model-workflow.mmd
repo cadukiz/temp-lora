@@ -1,0 +1,51 @@
+%%{init: {"theme": "base", "fontFamily": "DejaVu Sans, Verdana, Arial, sans-serif", "themeVariables": {"fontFamily": "DejaVu Sans, Verdana, Arial, sans-serif", "fontSize": "14px", "lineColor": "#475569", "primaryColor": "#f8fafc", "primaryBorderColor": "#475569", "primaryTextColor": "#0f172a", "clusterBkg": "#ffffff", "clusterBorder": "#94a3b8"}, "flowchart": {"nodeSpacing": 30, "rankSpacing": 46, "curve": "basis", "wrappingWidth": 420}}}%%
+%% Harbour Street Vets caller card - the model workflow, version w2, as built.
+%% Checked against app/workflow/runner.py, input_guard.py, routing.py and output_guard.py.
+flowchart TD
+    AHEAD(["Ahead of the call<br/>the data load, or a call changes<br/>nobody waits: the limit is 20 s"]):::edge
+    CALL(["A call arrives<br/>POST /calls, or GET /callers/{phone}<br/>the receptionist waits: the limit is 2 s"]):::edge
+
+    RECORDS["Read the records of the number<br/>a fixed number of queries. Vet-only notes are filtered out here"]:::code
+    GUARD["Input guard: build what the model may read<br/>1. the day of now<br/>2. the timeline: 90 days and what is booked, at most 40 events<br/>3. the facts code worked out from it<br/>never: client name, phone numbers, money, staff notes"]:::code
+    Q1{"Is the timeline<br/>empty?"}:::code
+    Q2{"Is a result stored<br/>for this exact input?"}:::code
+    MODEL[["LANGUAGE MODEL, one call<br/>1. the intent of the open matter<br/>2. the client messages that give instructions<br/>3. one short line and its evidence"]]:::model
+    ROUTE{"Route on<br/>the intent"}:::code
+
+    I1["appointment_change, medication_refill,<br/>health_concern, general_question<br/>the model's line is used"]:::intent
+    I2["no_request, billing_question<br/>code writes a fixed line"]:::intent
+
+    CHECK{"Output guard<br/>one line, its length, no day word, no money,<br/>no link, email or phone number,<br/>every evidence id is an event of this caller"}:::code
+
+    LINE["A line on the card<br/>status: ready"]:::ok
+    NOLINE["No line on the card<br/>the status says why"]:::stop
+    STORE[("When the model was asked, the step is recorded<br/>a ready or skipped result is used again")]:::store
+    CARD[("On a call: the card is saved, frozen,<br/>with its status and the workflow version")]:::store
+
+    AHEAD --> RECORDS
+    CALL --> RECORDS
+    RECORDS --> GUARD --> Q1
+    Q1 -- "no" --> Q2
+    Q2 -- "no" --> MODEL --> ROUTE
+    ROUTE --> I1 --> CHECK
+    ROUTE --> I2 --> CHECK
+    CHECK -- "pass" --> LINE
+    Q2 -- "yes: the stored line,<br/>no model call" --> LINE
+    Q2 -. "yes: the stored stop,<br/>no model call" .-> NOLINE
+
+    Q1 -- "yes: skipped<br/><i>a number not on file,<br/>or nothing in 90 days</i>" --> NOLINE
+    ROUTE -- "other: skipped<br/>not in the list: invalid" --> NOLINE
+    CHECK -- "fail: invalid" --> NOLINE
+    MODEL -. "no answer in time: late<br/>the provider fails: error" .-> NOLINE
+
+    LINE --> STORE
+    NOLINE --> STORE
+    STORE --> CARD
+
+    classDef edge fill:#0f172a,stroke:#0f172a,color:#ffffff
+    classDef code fill:#f8fafc,stroke:#475569,color:#0f172a
+    classDef model fill:#dbeafe,stroke:#1d4ed8,color:#0f172a,stroke-width:2px
+    classDef intent fill:#fef9c3,stroke:#a16207,color:#0f172a
+    classDef ok fill:#dcfce7,stroke:#15803d,color:#0f172a
+    classDef stop fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-dasharray: 4 3
+    classDef store fill:#dcfce7,stroke:#15803d,color:#0f172a

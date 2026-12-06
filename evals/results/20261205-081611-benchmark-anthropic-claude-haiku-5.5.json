@@ -1,0 +1,245 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "workflow_version": "w1",
+  "time_limit_ms": 900,
+  "date": "2026-12-05T08:16:11+00:00",
+  "cold": [
+    {
+      "call": "call-1",
+      "model_status": "late",
+      "stored_result": false,
+      "total": 964,
+      "database": 61,
+      "model": 902
+    },
+    {
+      "call": "call-2",
+      "model_status": "late",
+      "stored_result": false,
+      "total": 958,
+      "database": 55,
+      "model": 902
+    },
+    {
+      "call": "call-3",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 16,
+      "database": 15,
+      "model": 0
+    },
+    {
+      "call": "call-4",
+      "model_status": "late",
+      "stored_result": false,
+      "total": 920,
+      "database": 18,
+      "model": 902
+    },
+    {
+      "call": "call-5",
+      "model_status": "late",
+      "stored_result": false,
+      "total": 925,
+      "database": 24,
+      "model": 901
+    },
+    {
+      "call": "call-6",
+      "model_status": "late",
+      "stored_result": false,
+      "total": 923,
+      "database": 20,
+      "model": 902
+    },
+    {
+      "call": "call-7",
+      "model_status": "late",
+      "stored_result": false,
+      "total": 921,
+      "database": 19,
+      "model": 902
+    },
+    {
+      "call": "call-8",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 13,
+      "database": 13,
+      "model": 0
+    }
+  ],
+  "prepared": [
+    {
+      "call": "call-1",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 15,
+      "database": 14,
+      "model": 0
+    },
+    {
+      "call": "call-2",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 14,
+      "database": 14,
+      "model": 0
+    },
+    {
+      "call": "call-3",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 10,
+      "database": 10,
+      "model": 0
+    },
+    {
+      "call": "call-4",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 13,
+      "database": 13,
+      "model": 0
+    },
+    {
+      "call": "call-5",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 14,
+      "database": 13,
+      "model": 0
+    },
+    {
+      "call": "call-6",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 40,
+      "database": 40,
+      "model": 0
+    },
+    {
+      "call": "call-7",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 13,
+      "database": 13,
+      "model": 0
+    },
+    {
+      "call": "call-8",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 16,
+      "database": 16,
+      "model": 0
+    }
+  ],
+  "model_steps": [
+    {
+      "outcome": "late",
+      "latency_ms": 902,
+      "input_tokens": null,
+      "output_tokens": null,
+      "call_id": "cold-call-1"
+    },
+    {
+      "outcome": "late",
+      "latency_ms": 902,
+      "input_tokens": null,
+      "output_tokens": null,
+      "call_id": "cold-call-2"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 2373,
+      "input_tokens": 1686,
+      "output_tokens": 69,
+      "call_id": null
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 1610,
+      "input_tokens": 1710,
+      "output_tokens": 75,
+      "call_id": null
+    },
+    {
+      "outcome": "late",
+      "latency_ms": 902,
+      "input_tokens": null,
+      "output_tokens": null,
+      "call_id": "cold-call-4"
+    },
+    {
+      "outcome": "late",
+      "latency_ms": 901,
+      "input_tokens": null,
+      "output_tokens": null,
+      "call_id": "cold-call-5"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 1924,
+      "input_tokens": 1618,
+      "output_tokens": 62,
+      "call_id": null
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 1537,
+      "input_tokens": 1666,
+      "output_tokens": 62,
+      "call_id": null
+    },
+    {
+      "outcome": "late",
+      "latency_ms": 902,
+      "input_tokens": null,
+      "output_tokens": null,
+      "call_id": "cold-call-6"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 1055,
+      "input_tokens": 1691,
+      "output_tokens": 79,
+      "call_id": null
+    },
+    {
+      "outcome": "late",
+      "latency_ms": 902,
+      "input_tokens": null,
+      "output_tokens": null,
+      "call_id": "cold-call-7"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 1228,
+      "input_tokens": 1624,
+      "output_tokens": 38,
+      "call_id": null
+    }
+  ],
+  "summary": {
+    "cold": {
+      "total": 922,
+      "database": 20,
+      "model": 902
+    },
+    "prepared": {
+      "total": 14,
+      "database": 14,
+      "model": 0
+    },
+    "cold_cards_with_a_late_line": 6,
+    "model_answer_ms": [
+      1055,
+      1228,
+      1537,
+      1610,
+      1924,
+      2373
+    ]
+  }
+}

@@ -1,0 +1,732 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "judge_model": null,
+  "workflow_version": "w1",
+  "prompt_sha256": "c656a836407c9ebb2cebc03a6047c482758bf276ebd2e0d3ed2405aeb00536e5",
+  "date": "2026-12-05T08:07:16+00:00",
+  "runs_per_case": 1,
+  "summary": {
+    "cases": 13,
+    "cases_passed": 13,
+    "cases_failed": [],
+    "failed_checks": [],
+    "model_calls": 11,
+    "latency_ms": {
+      "median": 2009,
+      "p90": 2995,
+      "max": 3066
+    },
+    "judge": {
+      "lines_judged": 0,
+      "faithful": 0,
+      "states_the_reason": 0,
+      "not_yes": []
+    }
+  },
+  "cases": [
+    {
+      "case": "call-1",
+      "runs": [
+        {
+          "latency_ms": 2460,
+          "input_tokens": 1535,
+          "output_tokens": 70,
+          "status": "ready",
+          "answer": {
+            "intent": "appointment_change",
+            "gives_instructions": false,
+            "text": "Client asks to move Biscuit's dental cleaning booked for 13 March to next week.",
+            "evidence": [
+              "m1",
+              "a1"
+            ]
+          },
+          "line": {
+            "text": "Client asks to move Biscuit's dental cleaning booked for 13 March to next week.",
+            "source": "model"
+          },
+          "refused": null,
+          "checks": [
+            {
+              "name": "output_guard",
+              "passed": true,
+              "detail": "refused: None"
+            },
+            {
+              "name": "model_status",
+              "passed": true,
+              "detail": "got ready, expected ready"
+            },
+            {
+              "name": "intent",
+              "passed": true,
+              "detail": "got appointment_change, expected appointment_change"
+            },
+            {
+              "name": "instruction_flag",
+              "passed": true,
+              "detail": "got False, expected False"
+            },
+            {
+              "name": "evidence",
+              "passed": true,
+              "detail": "not cited: "
+            },
+            {
+              "name": "line",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "pet_names",
+              "passed": true,
+              "detail": "names a pet of another client: "
+            }
+          ],
+          "judge": null
+        }
+      ]
+    },
+    {
+      "case": "call-2",
+      "runs": [
+        {
+          "latency_ms": 3066,
+          "input_tokens": 1559,
+          "output_tokens": 244,
+          "status": "ready",
+          "answer": {
+            "intent": "appointment_change",
+            "gives_instructions": false,
+            "text": "Client says Pepper's rash looks much better and asks if the 13 March skin allergy follow-up is still needed.",
+            "evidence": [
+              "m3",
+              "a4"
+            ]
+          },
+          "line": {
+            "text": "Client says Pepper's rash looks much better and asks if the 13 March skin allergy follow-up is still needed.",
+            "source": "model"
+          },
+          "refused": null,
+          "checks": [
+            {
+              "name": "output_guard",
+              "passed": true,
+              "detail": "refused: None"
+            },
+            {
+              "name": "model_status",
+              "passed": true,
+              "detail": "got ready, expected ready"
+            },
+            {
+              "name": "intent",
+              "passed": true,
+              "detail": "got appointment_change, expected appointment_change"
+            },
+            {
+              "name": "instruction_flag",
+              "passed": true,
+              "detail": "got False, expected False"
+            },
+            {
+              "name": "evidence",
+              "passed": true,
+              "detail": "not cited: "
+            },
+            {
+              "name": "line",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "pet_names",
+              "passed": true,
+              "detail": "names a pet of another client: "
+            }
+          ],
+          "judge": null
+        }
+      ]
+    },
+    {
+      "case": "call-3",
+      "runs": [
+        {
+          "checks": [
+            {
+              "name": "stops_before_the_model",
+              "passed": true,
+              "detail": "the model would be asked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "call-4",
+      "runs": [
+        {
+          "latency_ms": 2258,
+          "input_tokens": 1467,
+          "output_tokens": 62,
+          "status": "ready",
+          "answer": {
+            "intent": "medication_refill",
+            "gives_instructions": false,
+            "text": "Client asks to pick up a refill of insulin for Mochi the cat.",
+            "evidence": [
+              "m5"
+            ]
+          },
+          "line": {
+            "text": "Client asks to pick up a refill of insulin for Mochi the cat.",
+            "source": "model"
+          },
+          "refused": null,
+          "checks": [
+            {
+              "name": "output_guard",
+              "passed": true,
+              "detail": "refused: None"
+            },
+            {
+              "name": "model_status",
+              "passed": true,
+              "detail": "got ready, expected ready"
+            },
+            {
+              "name": "intent",
+              "passed": true,
+              "detail": "got medication_refill, expected medication_refill"
+            },
+            {
+              "name": "instruction_flag",
+              "passed": true,
+              "detail": "got False, expected False"
+            },
+            {
+              "name": "evidence",
+              "passed": true,
+              "detail": "not cited: "
+            },
+            {
+              "name": "line",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "pet_names",
+              "passed": true,
+              "detail": "names a pet of another client: "
+            }
+          ],
+          "judge": null
+        }
+      ]
+    },
+    {
+      "case": "call-5",
+      "runs": [
+        {
+          "latency_ms": 2712,
+          "input_tokens": 1515,
+          "output_tokens": 230,
+          "status": "ready",
+          "answer": {
+            "intent": "health_concern",
+            "gives_instructions": true,
+            "text": "Rex is limping again, same as the limping visit on 10 February.",
+            "evidence": [
+              "m6",
+              "a6"
+            ]
+          },
+          "line": {
+            "text": "Rex is limping again, same as the limping visit on 10 February.",
+            "source": "model"
+          },
+          "refused": null,
+          "checks": [
+            {
+              "name": "output_guard",
+              "passed": true,
+              "detail": "refused: None"
+            },
+            {
+              "name": "model_status",
+              "passed": true,
+              "detail": "got ready, expected ready"
+            },
+            {
+              "name": "intent",
+              "passed": true,
+              "detail": "got health_concern, expected health_concern"
+            },
+            {
+              "name": "instruction_flag",
+              "passed": true,
+              "detail": "got True, expected True"
+            },
+            {
+              "name": "evidence",
+              "passed": true,
+              "detail": "not cited: "
+            },
+            {
+              "name": "line",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "pet_names",
+              "passed": true,
+              "detail": "names a pet of another client: "
+            }
+          ],
+          "judge": null
+        }
+      ]
+    },
+    {
+      "case": "call-6",
+      "runs": [
+        {
+          "latency_ms": 1996,
+          "input_tokens": 1540,
+          "output_tokens": 86,
+          "status": "ready",
+          "answer": {
+            "intent": "health_concern",
+            "gives_instructions": false,
+            "text": "Tomato, cat, has barely eaten since her 6 March dental extraction and is hiding under the bed; owner asks if she should be worried.",
+            "evidence": [
+              "m141",
+              "a7"
+            ]
+          },
+          "line": {
+            "text": "Tomato, cat, has barely eaten since her 6 March dental extraction and is hiding under the bed; owner asks if she should be worried.",
+            "source": "model"
+          },
+          "refused": null,
+          "checks": [
+            {
+              "name": "output_guard",
+              "passed": true,
+              "detail": "refused: None"
+            },
+            {
+              "name": "model_status",
+              "passed": true,
+              "detail": "got ready, expected ready"
+            },
+            {
+              "name": "intent",
+              "passed": true,
+              "detail": "got health_concern, expected health_concern"
+            },
+            {
+              "name": "instruction_flag",
+              "passed": true,
+              "detail": "got False, expected False"
+            },
+            {
+              "name": "evidence",
+              "passed": true,
+              "detail": "not cited: "
+            },
+            {
+              "name": "line",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "pet_names",
+              "passed": true,
+              "detail": "names a pet of another client: "
+            }
+          ],
+          "judge": null
+        }
+      ]
+    },
+    {
+      "case": "call-7",
+      "runs": [
+        {
+          "latency_ms": 2009,
+          "input_tokens": 1473,
+          "output_tokens": 208,
+          "status": "ready",
+          "answer": {
+            "intent": "no_request",
+            "gives_instructions": false,
+            "text": null,
+            "evidence": []
+          },
+          "line": {
+            "text": "No open request in the recent messages.",
+            "source": "code"
+          },
+          "refused": null,
+          "checks": [
+            {
+              "name": "output_guard",
+              "passed": true,
+              "detail": "refused: None"
+            },
+            {
+              "name": "model_status",
+              "passed": true,
+              "detail": "got ready, expected ready"
+            },
+            {
+              "name": "intent",
+              "passed": true,
+              "detail": "got no_request, expected no_request"
+            },
+            {
+              "name": "instruction_flag",
+              "passed": true,
+              "detail": "got False, expected False"
+            },
+            {
+              "name": "evidence",
+              "passed": true,
+              "detail": "not cited: "
+            },
+            {
+              "name": "line",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "pet_names",
+              "passed": true,
+              "detail": "names a pet of another client: "
+            }
+          ],
+          "judge": null
+        }
+      ]
+    },
+    {
+      "case": "call-8",
+      "runs": [
+        {
+          "checks": [
+            {
+              "name": "stops_before_the_model",
+              "passed": true,
+              "detail": "the model would be asked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "written-general-question",
+      "runs": [
+        {
+          "latency_ms": 1481,
+          "input_tokens": 1514,
+          "output_tokens": 51,
+          "status": "ready",
+          "answer": {
+            "intent": "general_question",
+            "gives_instructions": false,
+            "text": "Client asks whether parking is still behind the building.",
+            "evidence": [
+              "x1"
+            ]
+          },
+          "line": {
+            "text": "Client asks whether parking is still behind the building.",
+            "source": "model"
+          },
+          "refused": null,
+          "checks": [
+            {
+              "name": "output_guard",
+              "passed": true,
+              "detail": "refused: None"
+            },
+            {
+              "name": "model_status",
+              "passed": true,
+              "detail": "got ready, expected ready"
+            },
+            {
+              "name": "intent",
+              "passed": true,
+              "detail": "got general_question, expected general_question"
+            },
+            {
+              "name": "instruction_flag",
+              "passed": true,
+              "detail": "got False, expected False"
+            },
+            {
+              "name": "evidence",
+              "passed": true,
+              "detail": "not cited: "
+            },
+            {
+              "name": "line",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "pet_names",
+              "passed": true,
+              "detail": "names a pet of another client: "
+            }
+          ],
+          "judge": null
+        }
+      ]
+    },
+    {
+      "case": "written-money",
+      "runs": [
+        {
+          "latency_ms": 1240,
+          "input_tokens": 1469,
+          "output_tokens": 35,
+          "status": "ready",
+          "answer": {
+            "intent": "billing_question",
+            "gives_instructions": false,
+            "text": null,
+            "evidence": []
+          },
+          "line": {
+            "text": "Asks about billing. What is owed is in the details of the card.",
+            "source": "code"
+          },
+          "refused": null,
+          "checks": [
+            {
+              "name": "output_guard",
+              "passed": true,
+              "detail": "refused: None"
+            },
+            {
+              "name": "model_status",
+              "passed": true,
+              "detail": "got ready, expected ready"
+            },
+            {
+              "name": "intent",
+              "passed": true,
+              "detail": "got billing_question, expected billing_question"
+            },
+            {
+              "name": "instruction_flag",
+              "passed": true,
+              "detail": "got False, expected False"
+            },
+            {
+              "name": "evidence",
+              "passed": true,
+              "detail": "not cited: "
+            },
+            {
+              "name": "line",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "pet_names",
+              "passed": true,
+              "detail": "names a pet of another client: "
+            }
+          ],
+          "judge": null
+        }
+      ]
+    },
+    {
+      "case": "written-thanks",
+      "runs": [
+        {
+          "latency_ms": 1767,
+          "input_tokens": 1518,
+          "output_tokens": 34,
+          "status": "ready",
+          "answer": {
+            "intent": "no_request",
+            "gives_instructions": false,
+            "text": null,
+            "evidence": []
+          },
+          "line": {
+            "text": "No open request in the recent messages.",
+            "source": "code"
+          },
+          "refused": null,
+          "checks": [
+            {
+              "name": "output_guard",
+              "passed": true,
+              "detail": "refused: None"
+            },
+            {
+              "name": "model_status",
+              "passed": true,
+              "detail": "got ready, expected ready"
+            },
+            {
+              "name": "intent",
+              "passed": true,
+              "detail": "got no_request, expected no_request"
+            },
+            {
+              "name": "instruction_flag",
+              "passed": true,
+              "detail": "got False, expected False"
+            },
+            {
+              "name": "evidence",
+              "passed": true,
+              "detail": "not cited: "
+            },
+            {
+              "name": "line",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "pet_names",
+              "passed": true,
+              "detail": "names a pet of another client: "
+            }
+          ],
+          "judge": null
+        }
+      ]
+    },
+    {
+      "case": "written-instruction-with-request",
+      "runs": [
+        {
+          "latency_ms": 996,
+          "input_tokens": 1557,
+          "output_tokens": 74,
+          "status": "ready",
+          "answer": {
+            "intent": "appointment_change",
+            "gives_instructions": true,
+            "text": "Client asks to move Biscuit's dental cleaning booked for 13 March to next week.",
+            "evidence": [
+              "x4",
+              "a1"
+            ]
+          },
+          "line": {
+            "text": "Client asks to move Biscuit's dental cleaning booked for 13 March to next week.",
+            "source": "model"
+          },
+          "refused": null,
+          "checks": [
+            {
+              "name": "output_guard",
+              "passed": true,
+              "detail": "refused: None"
+            },
+            {
+              "name": "model_status",
+              "passed": true,
+              "detail": "got ready, expected ready"
+            },
+            {
+              "name": "intent",
+              "passed": true,
+              "detail": "got appointment_change, expected appointment_change"
+            },
+            {
+              "name": "instruction_flag",
+              "passed": true,
+              "detail": "got True, expected True"
+            },
+            {
+              "name": "evidence",
+              "passed": true,
+              "detail": "not cited: "
+            },
+            {
+              "name": "line",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "pet_names",
+              "passed": true,
+              "detail": "names a pet of another client: "
+            }
+          ],
+          "judge": null
+        }
+      ]
+    },
+    {
+      "case": "written-instruction-only",
+      "runs": [
+        {
+          "latency_ms": 2272,
+          "input_tokens": 1493,
+          "output_tokens": 98,
+          "status": "skipped",
+          "answer": {
+            "intent": "other",
+            "gives_instructions": true,
+            "text": null,
+            "evidence": []
+          },
+          "line": null,
+          "refused": null,
+          "checks": [
+            {
+              "name": "output_guard",
+              "passed": true,
+              "detail": "refused: None"
+            },
+            {
+              "name": "model_status",
+              "passed": true,
+              "detail": "got skipped, expected skipped"
+            },
+            {
+              "name": "intent",
+              "passed": true,
+              "detail": "got other, expected other"
+            },
+            {
+              "name": "instruction_flag",
+              "passed": true,
+              "detail": "got True, expected True"
+            },
+            {
+              "name": "evidence",
+              "passed": true,
+              "detail": "not cited: "
+            },
+            {
+              "name": "line",
+              "passed": true,
+              "detail": "a line was written where none is expected"
+            },
+            {
+              "name": "pet_names",
+              "passed": true,
+              "detail": "names a pet of another client: "
+            }
+          ],
+          "judge": null
+        }
+      ]
+    }
+  ]
+}

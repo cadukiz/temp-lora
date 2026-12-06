@@ -1,0 +1,203 @@
+{
+  "model": "openai/gpt-6-luna",
+  "workflow_version": "w2",
+  "time_limit_ms": 2000,
+  "date": "2026-12-05T22:03:47+00:00",
+  "cold": [
+    {
+      "call": "call-1",
+      "model_status": "ready",
+      "stored_result": false,
+      "total": 776,
+      "database": 47,
+      "model": 727
+    },
+    {
+      "call": "call-2",
+      "model_status": "ready",
+      "stored_result": false,
+      "total": 953,
+      "database": 26,
+      "model": 927
+    },
+    {
+      "call": "call-3",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 13,
+      "database": 13,
+      "model": 0
+    },
+    {
+      "call": "call-4",
+      "model_status": "ready",
+      "stored_result": false,
+      "total": 849,
+      "database": 27,
+      "model": 822
+    },
+    {
+      "call": "call-5",
+      "model_status": "ready",
+      "stored_result": false,
+      "total": 831,
+      "database": 23,
+      "model": 807
+    },
+    {
+      "call": "call-6",
+      "model_status": "ready",
+      "stored_result": false,
+      "total": 849,
+      "database": 31,
+      "model": 817
+    },
+    {
+      "call": "call-7",
+      "model_status": "ready",
+      "stored_result": false,
+      "total": 891,
+      "database": 21,
+      "model": 870
+    },
+    {
+      "call": "call-8",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 19,
+      "database": 19,
+      "model": 0
+    }
+  ],
+  "prepared": [
+    {
+      "call": "call-1",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 17,
+      "database": 17,
+      "model": 0
+    },
+    {
+      "call": "call-2",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 18,
+      "database": 18,
+      "model": 0
+    },
+    {
+      "call": "call-3",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 14,
+      "database": 14,
+      "model": 0
+    },
+    {
+      "call": "call-4",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 17,
+      "database": 16,
+      "model": 0
+    },
+    {
+      "call": "call-5",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 51,
+      "database": 50,
+      "model": 0
+    },
+    {
+      "call": "call-6",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 16,
+      "database": 16,
+      "model": 0
+    },
+    {
+      "call": "call-7",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 15,
+      "database": 15,
+      "model": 0
+    },
+    {
+      "call": "call-8",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 16,
+      "database": 16,
+      "model": 0
+    }
+  ],
+  "model_steps": [
+    {
+      "outcome": "ready",
+      "latency_ms": 727,
+      "input_tokens": 1656,
+      "output_tokens": 43,
+      "call_id": "cold-call-1"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 927,
+      "input_tokens": 1792,
+      "output_tokens": 42,
+      "call_id": "cold-call-2"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 822,
+      "input_tokens": 1606,
+      "output_tokens": 40,
+      "call_id": "cold-call-4"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 807,
+      "input_tokens": 1633,
+      "output_tokens": 38,
+      "call_id": "cold-call-5"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 817,
+      "input_tokens": 2062,
+      "output_tokens": 45,
+      "call_id": "cold-call-6"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 869,
+      "input_tokens": 1704,
+      "output_tokens": 38,
+      "call_id": "cold-call-7"
+    }
+  ],
+  "summary": {
+    "cold": {
+      "total": 840,
+      "database": 24,
+      "model": 812
+    },
+    "prepared": {
+      "total": 16,
+      "database": 16,
+      "model": 0
+    },
+    "cold_cards_with_a_late_line": 0,
+    "model_answer_ms": [
+      727,
+      807,
+      817,
+      822,
+      869,
+      927
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+[project]
+name = "caller-card"
+version = "0.1.0"
+description = "Caller card API for the front desk of Harbour Street Vets"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.14",
+    "asyncpg>=0.30",
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "uvicorn[standard]>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# Ten rule sets. The reason for each is in plan/standards.md.
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "DTZ", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+# Command-line scripts report to the terminal.
+"scripts/*" = ["T20"]
+# The guard's messages are full sentences, kept on one line each.
+".claude/hooks/*" = ["E501"]
+# A migration keeps each constraint on one line, as Alembic wrote it.
+"alembic/versions/*" = ["E501"]
+
+[tool.ruff.lint.isort]
+# The local `alembic/` folder holds the migrations. The import is the library.
+known-third-party = ["alembic"]
+
+[tool.coverage.run]
+# SQLAlchemy runs its async database calls in greenlets.
+concurrency = ["greenlet", "thread"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["app", "scripts", "evals"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--cov=app --cov-report=term:skip-covered"
+filterwarnings = [
+    # A deprecation inside FastAPI's own telemetry module, not in this code.
+    "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning",
+]

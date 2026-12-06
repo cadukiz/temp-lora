@@ -1,0 +1,42 @@
+[
+  {
+    "call_id": "call-1",
+    "from": "+15550101",
+    "answered_by_role": "front_desk"
+  },
+  {
+    "call_id": "call-2",
+    "from": "+15550102",
+    "answered_by_role": "front_desk"
+  },
+  {
+    "call_id": "call-3",
+    "from": "+15550199",
+    "answered_by_role": "front_desk"
+  },
+  {
+    "call_id": "call-4",
+    "from": "+15550104",
+    "answered_by_role": "front_desk"
+  },
+  {
+    "call_id": "call-5",
+    "from": "+15550105",
+    "answered_by_role": "front_desk"
+  },
+  {
+    "call_id": "call-6",
+    "from": "+15550106",
+    "answered_by_role": "front_desk"
+  },
+  {
+    "call_id": "call-7",
+    "from": "+15550107",
+    "answered_by_role": "front_desk"
+  },
+  {
+    "call_id": "call-8",
+    "from": "+15550108",
+    "answered_by_role": "front_desk"
+  }
+]

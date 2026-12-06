@@ -1,0 +1,210 @@
+{
+  "model": "openai/gpt-6-luna",
+  "workflow_version": "w1",
+  "time_limit_ms": 900,
+  "date": "2026-12-05T08:16:17+00:00",
+  "cold": [
+    {
+      "call": "call-1",
+      "model_status": "late",
+      "stored_result": false,
+      "total": 939,
+      "database": 37,
+      "model": 902
+    },
+    {
+      "call": "call-2",
+      "model_status": "ready",
+      "stored_result": false,
+      "total": 867,
+      "database": 19,
+      "model": 848
+    },
+    {
+      "call": "call-3",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 11,
+      "database": 11,
+      "model": 0
+    },
+    {
+      "call": "call-4",
+      "model_status": "ready",
+      "stored_result": false,
+      "total": 790,
+      "database": 25,
+      "model": 764
+    },
+    {
+      "call": "call-5",
+      "model_status": "ready",
+      "stored_result": false,
+      "total": 844,
+      "database": 19,
+      "model": 825
+    },
+    {
+      "call": "call-6",
+      "model_status": "ready",
+      "stored_result": false,
+      "total": 785,
+      "database": 24,
+      "model": 761
+    },
+    {
+      "call": "call-7",
+      "model_status": "ready",
+      "stored_result": false,
+      "total": 681,
+      "database": 20,
+      "model": 661
+    },
+    {
+      "call": "call-8",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 15,
+      "database": 14,
+      "model": 0
+    }
+  ],
+  "prepared": [
+    {
+      "call": "call-1",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 15,
+      "database": 15,
+      "model": 0
+    },
+    {
+      "call": "call-2",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 13,
+      "database": 13,
+      "model": 0
+    },
+    {
+      "call": "call-3",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 11,
+      "database": 11,
+      "model": 0
+    },
+    {
+      "call": "call-4",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 31,
+      "database": 31,
+      "model": 0
+    },
+    {
+      "call": "call-5",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 12,
+      "database": 12,
+      "model": 0
+    },
+    {
+      "call": "call-6",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 13,
+      "database": 12,
+      "model": 0
+    },
+    {
+      "call": "call-7",
+      "model_status": "ready",
+      "stored_result": true,
+      "total": 12,
+      "database": 12,
+      "model": 0
+    },
+    {
+      "call": "call-8",
+      "model_status": "skipped",
+      "stored_result": false,
+      "total": 11,
+      "database": 11,
+      "model": 0
+    }
+  ],
+  "model_steps": [
+    {
+      "outcome": "late",
+      "latency_ms": 902,
+      "input_tokens": null,
+      "output_tokens": null,
+      "call_id": "cold-call-1"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 960,
+      "input_tokens": 1044,
+      "output_tokens": 49,
+      "call_id": null
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 847,
+      "input_tokens": 1067,
+      "output_tokens": 45,
+      "call_id": "cold-call-2"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 764,
+      "input_tokens": 996,
+      "output_tokens": 42,
+      "call_id": "cold-call-4"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 824,
+      "input_tokens": 1023,
+      "output_tokens": 37,
+      "call_id": "cold-call-5"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 761,
+      "input_tokens": 1047,
+      "output_tokens": 49,
+      "call_id": "cold-call-6"
+    },
+    {
+      "outcome": "ready",
+      "latency_ms": 661,
+      "input_tokens": 1000,
+      "output_tokens": 28,
+      "call_id": "cold-call-7"
+    }
+  ],
+  "summary": {
+    "cold": {
+      "total": 788,
+      "database": 20,
+      "model": 762
+    },
+    "prepared": {
+      "total": 12,
+      "database": 12,
+      "model": 0
+    },
+    "cold_cards_with_a_late_line": 1,
+    "model_answer_ms": [
+      661,
+      761,
+      764,
+      824,
+      847,
+      960
+    ]
+  }
+}

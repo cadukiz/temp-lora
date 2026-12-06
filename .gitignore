@@ -1,0 +1,17 @@
+# Secrets. The API key lives only in .env, and git never sees it.
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local tools
+.DS_Store

@@ -1,0 +1,100 @@
+%% Harbour Street Vets caller card - data model, as built.
+%% Checked against app/models.py and schema.sql.
+%% Six tables mirror clinic.json. CALLS, CALL_CARDS, CARD_VERSIONS and LLM_CALLS are what the API adds.
+%% The single-row CLINIC table (name, timezone, today) has no relations and is left out.
+erDiagram
+    CLIENTS {
+        text id PK "c1"
+        text name
+        text phone "E.164, indexed, NOT unique"
+        date client_since
+    }
+    PETS {
+        text id PK "p1"
+        text client_id FK
+        text name
+        text species
+        text status "active or deceased"
+        date status_date "required when deceased"
+    }
+    APPOINTMENTS {
+        text id PK "a1"
+        text pet_id FK
+        timestamptz scheduled_at
+        text reason
+        text status "scheduled, completed, cancelled"
+        timestamptz cancelled_at "set only when cancelled"
+        text cancelled_by
+    }
+    INVOICES {
+        text id PK "i1"
+        text client_id FK
+        date issued
+        int total_cents
+        int paid_cents "0 to total_cents"
+    }
+    STAFF_NOTES {
+        text id PK "n1"
+        text client_id FK
+        text visibility "front_desk or vet_only"
+        text body
+    }
+    MESSAGES {
+        text id PK "m1"
+        text client_id FK
+        text direction "inbound or outbound"
+        timestamptz sent_at
+        text body
+        bool automated "set by the loader"
+    }
+    CALLS {
+        text id PK "call-1"
+        text from_phone "E.164, no FK: matches 0, 1 or 2 clients"
+        text answered_by_role "front_desk or vet"
+        text status "ringing, answered, missed, ended"
+        text note "at most 500 characters"
+        timestamptz received_at
+        timestamptz answered_at "agrees with the status"
+        timestamptz ended_at "agrees with the status"
+    }
+    CALL_CARDS {
+        text call_id PK, FK
+        int card_version_id FK "the layout version"
+        jsonb card "the snapshot shown, never updated"
+        text model_status "ready, skipped, late, invalid, error, off"
+        text workflow_version "w2"
+        text audience "front_desk only"
+        timestamptz created_at
+    }
+    CARD_VERSIONS {
+        int id PK
+        text name UK "v1"
+        jsonb structure "JSON Schema of the card"
+        timestamptz created_at
+    }
+    LLM_CALLS {
+        bigint id PK
+        text call_id FK "null when no call is being registered"
+        text client_id FK "null on a shared number"
+        text step
+        text input_hash "indexed: finds a stored result"
+        text model
+        text workflow_version
+        text outcome "ready, skipped, late, invalid, error"
+        int latency_ms
+        int input_tokens
+        int output_tokens
+        jsonb output "the answer, never the input"
+        timestamptz created_at
+    }
+
+    CLIENTS ||--o{ PETS : "owns"
+    PETS ||--o{ APPOINTMENTS : "has"
+    CLIENTS ||--o{ INVOICES : "is billed"
+    CLIENTS ||--o{ STAFF_NOTES : "has notes"
+    CLIENTS ||--o{ MESSAGES : "exchanges"
+    CLIENTS |o..o{ CALLS : "matched by phone"
+    CALLS ||--|| CALL_CARDS : "was shown"
+    CARD_VERSIONS ||--o{ CALL_CARDS : "defines layout of"
+    CLIENTS |o--o{ LLM_CALLS : "read for"
+    CALLS |o--o{ LLM_CALLS : "triggers"

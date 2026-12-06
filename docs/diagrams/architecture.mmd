@@ -1,0 +1,34 @@
+%%{init: {"theme": "base", "fontFamily": "DejaVu Sans, Verdana, Arial, sans-serif", "themeVariables": {"fontFamily": "DejaVu Sans, Verdana, Arial, sans-serif", "fontSize": "14px", "lineColor": "#475569", "primaryColor": "#f8fafc", "primaryBorderColor": "#475569", "primaryTextColor": "#0f172a", "clusterBkg": "#ffffff", "clusterBorder": "#94a3b8"}, "flowchart": {"nodeSpacing": 30, "rankSpacing": 46, "curve": "basis", "wrappingWidth": 420}}}%%
+%% Harbour Street Vets caller card - architecture of V1, as built.
+%% Checked against docker-compose.yml, the Dockerfile and the imports of app/.
+flowchart TB
+    SCREEN(["Front desk screen<br/>or a reviewer with curl"]):::edge
+
+    subgraph COMPOSE["docker compose up --build: two containers"]
+        direction TB
+        subgraph API["API container, port 8000: FastAPI on uvicorn, non-root user"]
+            direction TB
+            L1["app/api/<br/>the five endpoints, validation, problem JSON"]:::code
+            L2["app/services/<br/>calls and their status moves, the card builder,<br/>the preparation ahead of the call"]:::code
+            L3["app/workflow/<br/>timeline, facts, input guard, model step,<br/>routing, output guard, stored results"]:::code
+            L4["app/rules.py, app/queries.py and app/models.py<br/>the rules both sides share, every query,<br/>the tables and their constraints"]:::code
+            L1 --> L2 --> L3 --> L4
+        end
+        DB[("PostgreSQL 16 container<br/>clinic records, calls,<br/>stored cards, model steps")]:::store
+    end
+
+    MODEL[["Model provider<br/>OpenRouter, zero-retention routing<br/>one small language model"]]:::model
+    START["At start, in the API container:<br/>migrations, data load,<br/>one preparation for each number on file,<br/>then the eight calls"]:::code
+
+    SCREEN -- "JSON over HTTP" --> L1
+    L4 -- "SQLAlchemy, async" --> DB
+    L3 -. "one request for a card,<br/>and none when a result is stored" .-> MODEL
+    START --> L2
+
+    classDef edge fill:#0f172a,stroke:#0f172a,color:#ffffff
+    classDef code fill:#f8fafc,stroke:#475569,color:#0f172a
+    classDef model fill:#dbeafe,stroke:#1d4ed8,color:#0f172a,stroke-width:2px
+    classDef intent fill:#fef9c3,stroke:#a16207,color:#0f172a
+    classDef ok fill:#dcfce7,stroke:#15803d,color:#0f172a
+    classDef stop fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-dasharray: 4 3
+    classDef store fill:#dcfce7,stroke:#15803d,color:#0f172a
